@@ -1,0 +1,332 @@
+/* ===================== ORBITAL SYSTEM ===================== */
+.orbital-system {
+  position: relative;
+  width: 660px;
+  height: 660px;
+  margin: 2rem auto 0;
+}
+
+/* ---------- Core ---------- */
+.orbital-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 40%,
+    rgba(94, 234, 212, 1),
+    rgba(94, 234, 212, 0.4),
+    transparent
+  );
+  box-shadow:
+    0 0 40px rgba(94, 234, 212, 0.35),
+    0 0 80px rgba(94, 234, 212, 0.15),
+    0 0 120px rgba(94, 234, 212, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  animation: core-pulse 4s ease-in-out infinite;
+}
+
+.orbital-core span {
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+@keyframes core-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 40px rgba(94, 234, 212, 0.35),
+      0 0 80px rgba(94, 234, 212, 0.15),
+      0 0 120px rgba(94, 234, 212, 0.08);
+  }
+  50% {
+    box-shadow:
+      0 0 55px rgba(94, 234, 212, 0.5),
+      0 0 100px rgba(94, 234, 212, 0.25),
+      0 0 150px rgba(94, 234, 212, 0.12);
+  }
+}
+
+/* ---------- Orbit rings ---------- */
+.orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--orbit-size) * 2);
+  height: calc(var(--orbit-size) * 2);
+  transform: translate(-50%, -50%);
+  animation: orbit-rotate var(--orbit-duration) linear infinite;
+  animation-delay: var(--orbit-delay);
+  pointer-events: none;
+}
+
+.orbit-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  pointer-events: none;
+}
+
+.orbit--paused {
+  animation-play-state: paused;
+}
+
+.orbit--paused .orbit-ring {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+@keyframes orbit-rotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ---------- Planets ---------- */
+.skill-planet {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--planet-size);
+  height: var(--planet-size);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  animation: counter-rotate var(--orbit-duration) linear infinite;
+  animation-delay: var(--orbit-delay);
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.skill-planet--active {
+  z-index: 10;
+}
+
+.orbit--paused .skill-planet {
+  animation-play-state: paused;
+}
+
+@keyframes counter-rotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(-360deg); }
+}
+
+/* ---------- Planet body (visual) ---------- */
+.planet-body {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    var(--planet-color),
+    color-mix(in srgb, var(--planet-color) 55%, #000)
+  );
+  box-shadow:
+    0 0 8px var(--planet-color),
+    0 0 20px color-mix(in srgb, var(--planet-color) 40%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+  position: relative;
+}
+
+.planet-body::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--planet-color) 25%, transparent);
+  animation: planet-ring-pulse 3s ease-in-out infinite;
+}
+
+.skill-planet--active .planet-body {
+  transform: scale(1.4);
+  box-shadow:
+    0 0 12px var(--planet-color),
+    0 0 30px var(--planet-color),
+    0 0 55px color-mix(in srgb, var(--planet-color) 50%, transparent);
+}
+
+@keyframes planet-ring-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.12); }
+}
+
+.planet-icon {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.7), 0 0 2px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- Tooltip ---------- */
+.planet-tooltip {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(8, 8, 12, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 8px 14px;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 20;
+}
+
+.planet-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.skill-planet--active .planet-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
+
+.tooltip-name {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.tooltip-level {
+  font-size: 0.7rem;
+  color: var(--planet-color);
+  font-weight: 700;
+  font-family: var(--font-heading);
+}
+
+/* ---------- Ambient particles ---------- */
+.orbital-system::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(94, 234, 212, 0.03) 0%,
+    transparent 65%
+  );
+  pointer-events: none;
+}
+
+/* ===================== MOBILE CARDS ===================== */
+.skills-mobile {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.skill-card {
+  padding: 1rem !important;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.skill-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.skill-card-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: radial-gradient(
+    circle at 35% 35%,
+    var(--planet-color),
+    color-mix(in srgb, var(--planet-color) 55%, #000)
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow:
+    0 0 8px color-mix(in srgb, var(--planet-color) 40%, transparent),
+    0 0 20px color-mix(in srgb, var(--planet-color) 20%, transparent);
+}
+
+.skill-card-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.skill-card-name {
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skill-card-level {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.skill-card-bar {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.skill-card-bar-fill {
+  height: 100%;
+  width: var(--fill-width);
+  border-radius: 2px;
+  background: var(--fill-color);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .orbital-system {
+    display: none;
+  }
+
+  .skills-mobile {
+    display: grid;
+  }
+}
+
+@media (max-width: 420px) {
+  .skills-mobile {
+    grid-template-columns: 1fr;
+  }
+}
